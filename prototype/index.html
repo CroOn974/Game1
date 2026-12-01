@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GREFFE — Parasite Mécanique (Prototype Jouable)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+
+  <div id="hud">
+    <div class="hud-left">
+      <div class="brand">
+        <span class="pulse-dot"></span>
+        <h1>GREFFE <small>// PARASITE MÉCANIQUE</small></h1>
+      </div>
+
+      <div class="vessel-card" id="vesselCard">
+        <div class="vessel-header">
+          <span class="label">CHÂSSIS ACTUEL</span>
+          <span class="vessel-name" id="vesselName">LARVE-FOREUSE</span>
+        </div>
+        <div class="bar-group">
+          <div class="bar-label">
+            <span id="hpLabel">INTÉGRITÉ CHÂSSIS</span>
+            <span id="hpText">--</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill hp-fill" id="hpBar"></div></div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-label">
+            <span>SURCHAUFFE <em id="heatHint">(+Dégâts / Explosion)</em></span>
+            <span id="heatText">0%</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill heat-fill" id="heatBar"></div></div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-label">
+            <span id="syncLabel">SYNCHRONISATION D'ORGANE</span>
+            <span id="syncText">0%</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill sync-fill" id="syncBar"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-center">
+      <div class="wave-badge">
+        <span id="waveText">STRATE 1 — LA FOSSE AUX REBUTS</span>
+        <span class="score" id="scoreText">CARCASSES : 0</span>
+      </div>
+      <div id="bannerAlert" class="banner-alert hidden"></div>
+    </div>
+
+    <div class="hud-right">
+      <div class="organs-panel">
+        <div class="label">GREFFONS ASSIMILÉS (ACTIFS SUR TOUS LES CORPS)</div>
+        <div class="organ-slots" id="organSlots">
+          <div class="organ-slot empty">
+            <strong>1. VENTRICULE</strong>
+            <span>Vide — synchronise une Foreuse ou une Arbalète à 100 %</span>
+          </div>
+          <div class="organ-slot empty">
+            <strong>2. GANGLION</strong>
+            <span>Vide — synchronise un Écorcheur à 100 %</span>
+          </div>
+          <div class="organ-slot empty">
+            <strong>3. GLANDE THERMIQUE</strong>
+            <span>Vide — synchronise un Porteur d'Enclume à 100 %</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="controlsBar">
+    <span><kbd>ZQSD</kbd> / <kbd>WASD</kbd> / <kbd>Flèches</kbd> Bouger</span>
+    <span><kbd>Souris</kbd> Viser</span>
+    <span><kbd>Clic G</kbd> Attaquer</span>
+    <span><kbd>Clic D</kbd> / <kbd>Espace</kbd> maintenu : bullet-time · relâché : éjection-greffe</span>
+    <span><kbd>P</kbd> Pause</span>
+    <span><kbd>M</kbd> <span id="muteBadge">Son : ON</span></span>
+    <span><kbd>R</kbd> Relancer (en pause)</span>
+    <span class="pad-hint">Manette : stick G bouger · stick D viser · RT attaquer · LT/A éjection</span>
+  </div>
+
+  <div id="overlay" class="overlay">
+    <div class="modal">
+      <div class="eyebrow">PROTOTYPE DE GAMEPLAY — CONCEPT #5</div>
+      <h2>GREFFE : PARASITE MÉCANIQUE</h2>
+      <p class="lead">
+        Tu n'es pas un robot : tu es <strong>le Cœur-Moteur vivant</strong>. Les corps sont tes munitions.
+      </p>
+      <ul class="tips">
+        <li><strong>1. Brise le thorax :</strong> attaque les automates jusqu'à exposer leur cœur cyan (<strong>BRÈCHE</strong>). La <strong>Tourelle-Rail</strong> et la <strong>Presse</strong> du décor (lueur ambre) sont greffables à tout moment.</li>
+        <li><strong>2. Arrache-toi en bullet-time :</strong> maintiens <kbd>Clic Droit</kbd> ou <kbd>Espace</kbd>, vise ta proie (la mire se verrouille seule) et relâche : <strong>ton ancien corps explose</strong> — d'autant plus fort qu'il était en surchauffe.</li>
+        <li><strong>3. Ne reste jamais à nu :</strong> hors d'un corps, ton Cœur meurt en un coup et se dessèche en 4,5 s.</li>
+        <li><strong>4. Vole leurs organes :</strong> survis jusqu'à <strong>100 % de synchronisation</strong> dans un corps puis arrache-toi pour assimiler son organe — il améliorera tous tes futurs corps.</li>
+      </ul>
+      <button id="startBtn" class="cta-btn">INJECTER LE SPÉCIMEN ZÉRO [ENTRÉE]</button>
+    </div>
+  </div>
+
+  <div id="gameOver" class="overlay hidden">
+    <div class="modal">
+      <div class="eyebrow">SPÉCIMEN ZÉRO DÉTRUIT</div>
+      <h2>LE CŒUR S'EST TU</h2>
+      <p class="lead" id="goCause">—</p>
+      <div class="stats">
+        <div class="stat"><span>VAGUE</span><strong id="goWave">1</strong></div>
+        <div class="stat"><span>CARCASSES</span><strong id="goKills">0</strong></div>
+        <div class="stat"><span>GREFFES</span><strong id="goGrafts">0</strong></div>
+        <div class="stat"><span>ORGANES</span><strong id="goOrgans">0</strong></div>
+      </div>
+      <p class="best" id="goBest"></p>
+      <button id="retryBtn" class="cta-btn">RÉINJECTER LE SPÉCIMEN [R]</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

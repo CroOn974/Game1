@@ -1,0 +1,16 @@
+# Dépendances et caches
+node_modules
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+
+# Si un projet Unity complet est ajouté un jour à ce dépôt
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+*.csproj
+*.sln

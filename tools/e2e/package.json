@@ -1,0 +1,20 @@
+{
+  "name": "greffe-prototype-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Tests automatiques du prototype web GREFFE (navigateur headless + bot joueur).",
+  "scripts": {
+    "scenarios": "node scenarios.mjs",
+    "organes": "node organs.mjs",
+    "manette": "node gamepad.mjs",
+    "autonome": "node standalone.mjs",
+    "bot": "node test.mjs",
+    "perf": "node perf.mjs",
+    "tout": "node scenarios.mjs && node organs.mjs && node gamepad.mjs && node standalone.mjs && node test.mjs"
+  },
+  "dependencies": {
+    "@sparticuz/chromium": "^158.0.0",
+    "puppeteer-core": "^25.19.0"
+  }
+}
