@@ -57,6 +57,9 @@ la greffe suivante répare entièrement le corps.
 Le dossier [`unity-starter/`](unity-starter/) contient le jeu en C# pour **Unity 6**, avec les mêmes règles et les mêmes
 réglages que le prototype web.
 
+> **Jamais utilisé Unity ?** Suis le guide pas à pas, de l'installation jusqu'à la première partie :
+> [`docs/Guide_Unity_Pas_a_Pas.md`](docs/Guide_Unity_Pas_a_Pas.md).
+
 1. Crée un projet **Unity 6** (modèle *Universal 3D* conseillé).
 2. Copie le dossier `unity-starter/Scripts/` dans `Assets/_Game/Scripts/` de ton projet.
 3. Dans la barre de menus d'Unity, clique sur **Greffe > Construire la scène**.
@@ -83,6 +86,7 @@ Pour comprendre ou étendre le code (ajouter un robot, un organe…) : [`docs/Ar
 
 ```text
 docs/
+  Guide_Unity_Pas_a_Pas.md          Installer Unity et lancer le jeu, étape par étape (aucune connaissance requise)
   GDD_Parasite_Mecanique.md         Document de conception : univers, boucle de jeu, organes, robots, feuille de route
   Architecture_Technique_Unity.md   Organisation du code Unity et marche à suivre pour ajouter du contenu
 prototype/
