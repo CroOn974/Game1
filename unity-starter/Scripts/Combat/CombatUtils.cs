@@ -68,9 +68,10 @@ namespace Greffe.Combat
             return count;
         }
 
-        /// <summary>Dégâts dans un cône horizontal (mêlée).</summary>
+        /// <summary>Dégâts dans un cône horizontal (mêlée). <paramref name="hitsOut"/> (optionnel) reçoit les châssis touchés.</summary>
         public static int DamageCone(Vector3 origin, Vector3 direction, float range, float halfAngleDeg, float damage,
-                                     Team attackerTeam, HostVessel exclude = null, string killerText = null)
+                                     Team attackerTeam, HostVessel exclude = null, string killerText = null,
+                                     List<HostVessel> hitsOut = null)
         {
             direction.y = 0f;
             if (direction.sqrMagnitude < 0.0001f) return 0;
@@ -81,6 +82,7 @@ namespace Greffe.Combat
                 if (h == null || h == exclude || !h.IsTargetable || !Teams.AreHostile(attackerTeam, h.Team)) continue;
                 if (!InCone(origin, direction, h.transform.position, range + h.Radius, halfAngleDeg)) continue;
                 h.TakeDamage(damage, origin);
+                if (hitsOut != null) hitsOut.Add(h);
                 count++;
             }
             if (attackerTeam == Team.Enemy)

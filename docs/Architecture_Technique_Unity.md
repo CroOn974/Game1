@@ -69,7 +69,8 @@ Scripts/
 │   ├── HostVessel.cs          Le corps universel (voir §4)
 │   ├── AIHostDriver.cs        4 comportements : Chase (Foreuse), Kite (Arbalète), Bruiser (Enclume), Orbit (Écorcheur)
 │   ├── HostFactory.cs         Fabrique un châssis greybox complet à partir d'une fiche (aucun prefab requis)
-│   ├── HostVisuals.cs         Lisibilité par couleurs : impact, chaleur, gel, brèche, surcharge, télégraphe d'attaque
+│   ├── HostVisuals.cs         Lisibilité par couleurs : impact, chaleur, gel, brèche, surcharge, télégraphe d'attaque ;
+│   │                          foreuse : mèche qui vibre en frappant + arc de portée au sol sous le corps du joueur
 │   └── HostSpawnPoint.cs      Point de départ d'un châssis placé à la main (machines du décor, corps de départ)
 ├── Organs/
 │   ├── OrganModuleSO.cs       Base des organes : emplacement, multiplicateurs, 3 crochets
@@ -82,10 +83,10 @@ Scripts/
 │   ├── WaveDirector.cs        Vagues de la Strate 1 (identiques au prototype web)
 │   ├── GreffeProjectile.cs    Projectiles (carreaux, balles, éclats) sans Rigidbody
 │   ├── HazardZone.cs          Flaque de métal en fusion
-│   ├── GreffeFx.cs            Effets procéduraux (explosions, ondes, arcs) + matériaux en cache
+│   ├── GreffeFx.cs            Effets procéduraux (explosions, ondes, arcs, étincelles) + matériaux en cache
 │   └── GreffeFxAnimator.cs    Animation des effets (échelle + fondu)
 ├── UI/
-│   └── GreffeHUD.cs           HUD de prototype en IMGUI (zéro asset)
+│   └── GreffeHUD.cs           HUD de prototype en IMGUI (zéro asset) ; affiche l'arme du corps piloté
 └── Editor/
     └── GreffeSceneBuilder.cs  Menus « Greffe > Construire la scène » et « Greffe > Réinitialiser les données »
 ```

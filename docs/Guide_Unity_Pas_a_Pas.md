@@ -143,6 +143,16 @@ Unity Hub sert à installer Unity et à ouvrir tes projets.
 Le principe (le même que dans le prototype web) : frappe un ennemi jusqu'à ce que son thorax s'ouvre (lueur cyan),
 maintiens Espace pour viser au ralenti, puis relâche pour sauter dans son corps. Ton ancien corps explose.
 
+**Chaque corps a sa propre arme** (elle est écrite sous son nom, en bas à gauche) :
+
+| Corps | Arme | Comment s'en servir |
+| :--- | :--- | :--- |
+| **Larve-Foreuse** (ton premier corps, marron) | foreuse, **corps à corps** | colle-toi à l'ennemi et maintiens clic gauche : des étincelles jaillissent, l'arc clair au sol montre la portée |
+| **Sentinelle Arbalète** (gris) | arbalète, **tir à distance** | vise avec la souris et clique |
+| **Porteur d'Enclume** (gros, avec un bouclier) | coup de zone devant lui | frappe-le **par derrière** : son bouclier arrête presque tout |
+| **Écorcheur d'Horloge** (avec deux lames) | charge en avant | il fonce dans la direction visée |
+| **Tourelle-Rail** (sur le rail, en haut) et **Presse Hydraulique** (en bas) | machines du décor : canon et presse | greffe-toi dedans quand elles brillent en ambre |
+
 > ⚠️ Pendant que le jeu tourne (bouton ▶ allumé en bleu), tout ce que tu changes dans Unity est **annulé** quand tu
 > arrêtes. C'est normal : fais tes réglages quand le jeu est arrêté.
 
@@ -168,6 +178,26 @@ Tes réglages sont conservés même si tu relances **Greffe** > **Construire la 
 
 ---
 
+## Bonus — Installer une nouvelle version des scripts
+
+Quand je corrige ou améliore le jeu, voici comment mettre à jour ton projet **sans rien casser** :
+
+1. Arrête le jeu (bouton ▶) s'il tourne.
+2. Télécharge à nouveau le jeu avec le même lien qu'à l'étape 5, puis fais **Extraire tout…**.
+3. Dans le dossier extrait, ouvre `Game1-arena-cb9ed02c-game1` puis `unity-starter`. Fais un clic droit sur le
+   dossier **`Scripts`** et choisis **Copier**.
+4. Dans Unity, panneau **Project** : clic droit sur le dossier **`_Game`**, puis **Show in Explorer**. Une fenêtre
+   Windows s'ouvre : double-clique sur **`_Game`** pour entrer dedans.
+5. Colle (**Ctrl+V**). Windows signale que les fichiers existent déjà : choisis
+   **Remplacer les fichiers dans la destination**.
+6. Reviens dans Unity : il recompile tout seul (petite barre de progression). Tu peux relancer ▶.
+
+> ⚠️ Ne supprime pas l'ancien dossier `Scripts` dans Unity et ne fais pas glisser le nouveau dans Unity : Unity
+> créerait un doublon (« Scripts 1 ») ou perdrait le lien entre la scène et les scripts. Remplacer les fichiers depuis
+> Windows garde tout en place. Pas besoin de reconstruire la scène, sauf si je te le demande.
+
+---
+
 ## En cas de problème
 
 | Ce que tu vois | Ce qu'il faut faire |
@@ -176,6 +206,7 @@ Tes réglages sont conservés même si tu relances **Greffe** > **Construire la 
 | Pas de menu **Greffe** | Attends la fin de la compilation. Sinon, ouvre la **Console** (étape 7) et envoie-moi les lignes rouges. |
 | À l'ouverture du projet, Unity propose **Enter Safe Mode** | Clique sur **Enter Safe Mode** et lis la **Console**. Si l'erreur parle de `Bee.TundraBackend.dll`, de « stratégie de contrôle d'application » ou de `0x800711C7`, c'est Windows qui bloque Unity : voir la section en bas. Sinon, envoie-moi les lignes rouges. |
 | Les touches ne font rien | Clique une fois dans l'image du jeu (vue **Game**). |
+| Mon robot ne tire pas quand je clique | C'est normal pour la **Larve-Foreuse** : elle frappe au corps à corps. Colle-toi à un ennemi et maintiens clic gauche. Pour tirer de loin, greffe-toi dans la **Sentinelle Arbalète** (le robot gris). Voir l'étape 9. |
 | Un message parle de *native platform backends* et propose **Yes** | Clique sur **Yes** : Unity redémarre tout seul, puis tout fonctionne. |
 | Les objets sont tout roses | Le projet n'a pas été créé avec le modèle **Universal 3D** : recrée un projet (étape 4) et refais les étapes 6 à 8. |
 | Le jeu s'affiche en tout petit | Choisis **Play Maximized** (étape 9) ou agrandis la fenêtre de Unity. |

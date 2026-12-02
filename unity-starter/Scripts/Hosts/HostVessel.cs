@@ -123,6 +123,8 @@ namespace Greffe.Hosts
 
         private static readonly Color PlayerShotColor = new Color(1f, 0.82f, 0.35f, 1f);
         private static readonly Color EnemyShotColor = new Color(1f, 0.23f, 0.23f, 1f);
+        private static readonly Color SparkColor = new Color(1f, 0.83f, 0.54f, 1f); // #ffd38a, comme le prototype
+        private static readonly List<HostVessel> s_meleeHits = new List<HostVessel>();
 
         // =============================================================================
         // Cycle de vie
@@ -366,7 +368,22 @@ namespace Greffe.Hosts
                     // Portée mesurée depuis le BORD du châssis (comme dans le prototype).
                     float range = Radius + (byPlayer ? archetype.attackRange : archetype.aiAttackReach + 0.25f);
                     float halfAngle = byPlayer ? archetype.meleeHalfAngle : 57f;
-                    int hits = CombatUtils.DamageCone(origin, direction, range, halfAngle, damage, attackerTeam, this, killer);
+                    s_meleeHits.Clear();
+                    int hits = CombatUtils.DamageCone(origin, direction, range, halfAngle, damage, attackerTeam, this, killer, s_meleeHits);
+
+                    // Lisibilité (comme le prototype) : la mèche crache des étincelles à chaque coup, même dans le vide,
+                    // et chaque impact en projette une gerbe. Sans ça, un coup de foreuse raté ne se voit pas du tout.
+                    Vector3 fwd = Flatten(direction, transform.forward);
+                    Vector3 tip = origin + Vector3.up * 0.5f + fwd * (Radius + 0.45f);
+                    if (UnityEngine.Random.value < (byPlayer ? 0.75f : 0.5f)) GreffeFx.Sparks(tip, fwd, 1, SparkColor, 35f, 5f);
+                    for (int i = 0; i < s_meleeHits.Count; i++)
+                    {
+                        HostVessel victim = s_meleeHits[i];
+                        if (victim == null) continue;
+                        Vector3 impact = victim.transform.position + Vector3.up * 0.55f - fwd * victim.Radius;
+                        GreffeFx.Sparks(impact, -fwd, byPlayer ? 3 : 2, SparkColor, 70f, 6.5f);
+                    }
+                    s_meleeHits.Clear();
                     if (byPlayer && hits > 0) GreffeFeedback.Shake(0.02f);
                     break;
                 }

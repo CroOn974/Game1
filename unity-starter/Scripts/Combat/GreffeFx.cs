@@ -4,7 +4,8 @@ using UnityEngine;
 namespace Greffe.Combat
 {
     /// <summary>
-    /// Effets visuels procéduraux de la greybox (aucun asset requis) : explosions, ondes de choc, arcs électriques.
+    /// Effets visuels procéduraux de la greybox (aucun asset requis) : explosions, ondes de choc, arcs électriques,
+    /// étincelles.
     /// À remplacer par des VFX Graph / Particle Systems en production : il suffit de garder les mêmes appels.
     /// Le shader « Sprites/Default » est toujours inclus dans les builds et fonctionne en URP comme en Built-in.
     /// </summary>
@@ -53,7 +54,11 @@ namespace Greffe.Combat
             GameObject go = GameObject.CreatePrimitive(type);
             go.name = name;
             Collider col = go.GetComponent<Collider>();
-            if (col != null) Object.Destroy(col);
+            if (col != null)
+            {
+                col.enabled = false; // Destroy n'agit qu'en fin d'image : sans ça, l'effet bloquerait les déplacements de cette image
+                Object.Destroy(col);
+            }
             Renderer r = go.GetComponent<Renderer>();
             r.sharedMaterial = GetMaterial(color);
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -77,6 +82,29 @@ namespace Greffe.Combat
             go.transform.position = new Vector3(position.x, 0.05f, position.z);
             GreffeFxAnimator anim = go.AddComponent<GreffeFxAnimator>();
             anim.Play(0.4f, new Vector3(0.5f, 0.02f, 0.5f), new Vector3(radius * 2f, 0.02f, radius * 2f), color);
+        }
+
+        /// <summary>
+        /// Gerbe d'étincelles : petits éclats qui filent dans <paramref name="direction"/> (± <paramref name="spreadDeg"/>),
+        /// retombent, ricochent et s'éteignent. Sert à rendre visibles les coups de foreuse et les impacts.
+        /// </summary>
+        public static void Sparks(Vector3 position, Vector3 direction, int count, Color color, float spreadDeg = 45f, float speed = 6f)
+        {
+            direction.y = 0f;
+            if (direction.sqrMagnitude < 0.0001f) direction = Vector3.forward;
+            direction.Normalize();
+            for (int i = 0; i < count; i++)
+            {
+                GameObject go = CreateVisual(PrimitiveType.Cube, "FX_Spark", color);
+                go.transform.position = position;
+                go.transform.rotation = Quaternion.Euler(Random.Range(0f, 360f), Random.Range(0f, 360f), 0f);
+                Vector3 dir = Quaternion.Euler(0f, Random.Range(-spreadDeg, spreadDeg), 0f) * direction;
+                dir.y = Random.Range(0.15f, 0.7f);
+                float size = Random.Range(0.06f, 0.11f);
+                GreffeFxAnimator anim = go.AddComponent<GreffeFxAnimator>();
+                anim.Play(Random.Range(0.18f, 0.32f), Vector3.one * size, Vector3.one * (size * 0.35f), color);
+                anim.SetVelocity(dir.normalized * (speed * Random.Range(0.6f, 1.15f)), 16f);
+            }
         }
 
         /// <summary>Arc électrique en zigzag entre deux points.</summary>

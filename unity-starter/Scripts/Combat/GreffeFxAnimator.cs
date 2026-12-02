@@ -2,7 +2,10 @@ using UnityEngine;
 
 namespace Greffe.Combat
 {
-    /// <summary>Anime un effet procédural : interpolation d'échelle + fondu, puis destruction.</summary>
+    /// <summary>
+    /// Anime un effet procédural : interpolation d'échelle + fondu, puis destruction.
+    /// Optionnel : vitesse + gravité (étincelles, débris), avec un petit rebond amorti sur le sol.
+    /// </summary>
     public class GreffeFxAnimator : MonoBehaviour
     {
         private float _duration = 0.3f;
@@ -12,6 +15,9 @@ namespace Greffe.Combat
         private Color _color;
         private Renderer _renderer;
         private MaterialPropertyBlock _block;
+        private Vector3 _velocity;
+        private float _gravity;
+        private bool _moving;
 
         private static readonly int ColorId = Shader.PropertyToID("_Color");
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
@@ -29,12 +35,35 @@ namespace Greffe.Combat
             Apply(0f);
         }
 
+        /// <summary>Met l'effet en mouvement (m/s) avec une gravité (m/s²) : étincelles, éclats.</summary>
+        public void SetVelocity(Vector3 velocity, float gravity)
+        {
+            _velocity = velocity;
+            _gravity = gravity;
+            _moving = true;
+        }
+
         private void Update()
         {
-            _time += Time.deltaTime; // temps « de jeu » : le bullet-time ralentit aussi les effets
+            float dt = Time.deltaTime; // temps « de jeu » : le bullet-time ralentit aussi les effets
+            _time += dt;
+            if (_moving) Move(dt);
             float t = Mathf.Clamp01(_time / _duration);
             Apply(t);
             if (t >= 1f) Destroy(gameObject);
+        }
+
+        private void Move(float dt)
+        {
+            _velocity += Vector3.down * (_gravity * dt);
+            Vector3 p = transform.position + _velocity * dt;
+            if (p.y < 0.03f)
+            {
+                // Rebond amorti au sol : les étincelles ricochent au lieu de traverser le plancher.
+                p.y = 0.03f;
+                _velocity = new Vector3(_velocity.x * 0.55f, Mathf.Abs(_velocity.y) * 0.3f, _velocity.z * 0.55f);
+            }
+            transform.position = p;
         }
 
         private void Apply(float t)

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using Greffe.Core;
+using Greffe.Combat;
 
 namespace Greffe.Hosts
 {
@@ -11,7 +12,9 @@ namespace Greffe.Hosts
     ///  - bleu glacier quand il est gelé, gris sombre hors ligne ;
     ///  - THORAX : cyan pulsé = greffable, violet = organe mûr, rouge = possédé, ambre = machine du décor greffable ;
     ///  - anneau au sol : rouge sous le corps du joueur, cyan sous la cible verrouillée pendant la visée ;
-    ///  - zone rouge au sol pendant le télégraphe d'une attaque de l'IA.
+    ///  - zone rouge au sol pendant le télégraphe d'une attaque de l'IA ;
+    ///  - FOREUSE : la mèche vibre quand elle frappe (et pendant le télégraphe de l'IA) ; sous le corps du joueur,
+    ///    un arc au sol montre la portée exacte du coup (discret en permanence, vif à chaque coup).
     /// </summary>
     [DisallowMultipleComponent]
     public class HostVisuals : MonoBehaviour
@@ -21,6 +24,11 @@ namespace Greffe.Hosts
         [SerializeField] private Renderer thoraxRenderer;
         [SerializeField] private Renderer statusRing;
         [SerializeField] private Renderer telegraph;
+        [SerializeField] private Transform weaponPart;
+        [SerializeField] private Vector3 weaponPartRest;
+
+        private LineRenderer _meleeReach;
+        private const int ReachArcSegments = 14;
 
         private HostVessel _vessel;
         private MaterialPropertyBlock _block;
@@ -37,12 +45,20 @@ namespace Greffe.Hosts
         private static readonly Color PossessedColor = new Color(1f, 0.18f, 0.3f);
         private static readonly Color FixtureColor = new Color(1f, 0.7f, 0.28f);
         private static readonly Color DormantThorax = new Color(0.15f, 0.1f, 0.1f);
+        private static readonly Color ReachColor = new Color(1f, 0.83f, 0.54f);
 
         public void AddBody(Renderer r) { if (r != null) bodyRenderers.Add(r); }
         public void AddTrim(Renderer r) { if (r != null) trimRenderers.Add(r); }
         public void SetThorax(Renderer r) { thoraxRenderer = r; }
         public void SetStatusRing(Renderer r) { statusRing = r; }
         public void SetTelegraph(Renderer r) { telegraph = r; }
+
+        /// <summary>Pièce d'arme animée (la mèche de la foreuse) : elle vibre vers l'avant pendant les coups.</summary>
+        public void SetWeaponPart(Transform part)
+        {
+            weaponPart = part;
+            if (part != null) weaponPartRest = part.localPosition;
+        }
 
         private void Awake()
         {
@@ -77,6 +93,9 @@ namespace Greffe.Hosts
                 }
             }
 
+            UpdateWeaponPart(t);
+            UpdateMeleeReach(t);
+
             if (telegraph != null)
             {
                 bool show = _vessel.IsWindingUp && !_vessel.IsPossessed && _vessel.Team == Team.Enemy;
@@ -87,6 +106,81 @@ namespace Greffe.Hosts
                     Paint(telegraph, c);
                 }
             }
+        }
+
+        private bool IsMeleeDrill => _vessel.archetype != null && _vessel.archetype.attackStyle == HostAttackStyle.MeleeDrill;
+
+        private void UpdateWeaponPart(float t)
+        {
+            if (weaponPart == null) return;
+            bool striking = _vessel.IsPossessed ? t - _vessel.LastAttackTime < 0.12f : _vessel.IsWindingUp;
+            float thrust = striking && !_vessel.IsDead ? 0.05f + 0.05f * Mathf.Sin(t * 80f) : 0f;
+            weaponPart.localPosition = weaponPartRest + Vector3.forward * thrust;
+        }
+
+        /// <summary>
+        /// Arc de portée de la foreuse du joueur, recalculé chaque image en coordonnées monde avec EXACTEMENT
+        /// la géométrie du coup (HostVessel.ExecuteAttack) : rayon = bord du châssis + portée, demi-angle du cône.
+        /// </summary>
+        private void UpdateMeleeReach(float t)
+        {
+            bool show = _vessel.IsPossessed && !_vessel.IsDead && IsMeleeDrill;
+            if (!show)
+            {
+                if (_meleeReach != null) _meleeReach.enabled = false;
+                return;
+            }
+            if (_meleeReach == null) _meleeReach = CreateReachLine();
+            _meleeReach.enabled = true;
+
+            float since = t - _vessel.LastAttackTime;
+            float flash = Mathf.Clamp01(1f - since / 0.15f);
+            Color c = ReachColor;
+            c.a = 0.16f + 0.6f * flash;
+            _meleeReach.startColor = c;
+            _meleeReach.endColor = c;
+            _meleeReach.widthMultiplier = 0.05f + 0.04f * flash;
+
+            Vector3 origin = _vessel.transform.position;
+            Vector3 forward = _vessel.transform.forward;
+            forward.y = 0f;
+            if (forward.sqrMagnitude < 0.0001f) forward = Vector3.forward;
+            forward.Normalize();
+            float body = _vessel.Radius;
+            float reach = body + _vessel.archetype.attackRange;
+            float half = _vessel.archetype.meleeHalfAngle;
+            const float y = 0.05f;
+
+            // Contour : bord du châssis -> arc de portée -> bord du châssis (une « part de tarte » devant la foreuse).
+            _meleeReach.SetPosition(0, ReachPoint(origin, forward, -half, body, y));
+            for (int i = 0; i <= ReachArcSegments; i++)
+            {
+                float a = Mathf.Lerp(-half, half, i / (float)ReachArcSegments);
+                _meleeReach.SetPosition(i + 1, ReachPoint(origin, forward, a, reach, y));
+            }
+            _meleeReach.SetPosition(ReachArcSegments + 2, ReachPoint(origin, forward, half, body, y));
+        }
+
+        private static Vector3 ReachPoint(Vector3 origin, Vector3 forward, float angleDeg, float distance, float y)
+        {
+            Vector3 p = origin + Quaternion.Euler(0f, angleDeg, 0f) * forward * distance;
+            p.y = y;
+            return p;
+        }
+
+        private LineRenderer CreateReachLine()
+        {
+            GameObject go = new GameObject("PorteeForeuse");
+            go.transform.SetParent(transform, false);
+            LineRenderer lr = go.AddComponent<LineRenderer>();
+            lr.useWorldSpace = true;
+            lr.positionCount = ReachArcSegments + 3;
+            lr.numCapVertices = 2;
+            lr.numCornerVertices = 2;
+            lr.sharedMaterial = GreffeFx.GetMaterial(Color.white);
+            lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            lr.receiveShadows = false;
+            return lr;
         }
 
         private Color Modulate(Color baseColor, float t)

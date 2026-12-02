@@ -81,9 +81,13 @@ namespace Greffe.Hosts
             switch (a.greyboxShape)
             {
                 case HostGreyboxShape.Drill:
+                {
                     visuals.AddBody(Part(parent, PrimitiveType.Capsule, body, new Vector3(0f, h * 0.5f, 0f), new Vector3(r * 2f, h * 0.5f, r * 2f)));
-                    visuals.AddTrim(Part(parent, PrimitiveType.Cylinder, trim, new Vector3(0f, h * 0.45f, r * 1.25f), new Vector3(r * 0.8f, r * 0.55f, r * 0.8f), new Vector3(90f, 0f, 0f)));
+                    Renderer bit = Part(parent, PrimitiveType.Cylinder, trim, new Vector3(0f, h * 0.45f, r * 1.25f), new Vector3(r * 0.8f, r * 0.55f, r * 0.8f), new Vector3(90f, 0f, 0f));
+                    visuals.AddTrim(bit);
+                    visuals.SetWeaponPart(bit.transform); // la mèche vibre pendant les coups
                     break;
+                }
 
                 case HostGreyboxShape.Crossbow:
                     visuals.AddBody(Part(parent, PrimitiveType.Cylinder, body, new Vector3(0f, h * 0.5f, 0f), new Vector3(r * 1.6f, h * 0.5f, r * 1.6f)));

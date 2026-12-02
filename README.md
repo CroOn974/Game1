@@ -38,7 +38,8 @@ python3 -m http.server 8000
 
 ### Comment jouer (en 5 gestes)
 
-1. **Frappe** avec le robot que tu pilotes : il **chauffe**, ce qui augmente ses dégâts… et l'abîme.
+1. **Frappe** avec le robot que tu pilotes : il **chauffe**, ce qui augmente ses dégâts… et l'abîme. Chaque corps a
+   son arme : la Larve-Foreuse frappe au contact, la Sentinelle Arbalète tire de loin, l'Enclume écrase, l'Écorcheur charge.
 2. **Fracture** un ennemi : sous 40 % de vie, son thorax s'ouvre (**lueur cyan**). Les machines du décor
    (tourelle, presse, **lueur ambre**) sont toujours greffables.
 3. **Maintiens Espace** : le temps ralentit et la visée **se verrouille** sur le thorax le plus proche.

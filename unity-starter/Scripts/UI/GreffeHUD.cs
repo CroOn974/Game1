@@ -53,6 +53,7 @@ namespace Greffe.UI
         private static readonly Color CoreRed = new Color(1f, 0.18f, 0.3f);
         private static readonly Color Panel = new Color(0.05f, 0.04f, 0.04f, 0.72f);
         private static readonly Color Dim = new Color(0.75f, 0.72f, 0.68f);
+        private static readonly Color WeaponTint = new Color(1f, 0.83f, 0.54f);
 
         private readonly List<Popup> _popups = new List<Popup>();
         private Banner _banner;
@@ -209,7 +210,7 @@ namespace Greffe.UI
 
         private void DrawStatusPanel(float h)
         {
-            Rect panel = new Rect(16f, h - 176f, 460f, 160f);
+            Rect panel = new Rect(16f, h - 198f, 460f, 182f);
             Box(panel, Panel);
             float x = panel.x + 16f;
             float y = panel.y + 10f;
@@ -218,7 +219,10 @@ namespace Greffe.UI
             {
                 HostVessel host = _player.CurrentHost;
                 Text(new Rect(x, y, 430f, 30f), host.DisplayName.ToUpperInvariant() + (host.IsElite ? "  ★ ÉLITE" : ""), _styleTitle, CoreRed);
-                y += 34f;
+                y += 32f;
+                // Chaque corps a SON arme : sans cette ligne, on croit qu'un corps de mêlée « ne tire pas ».
+                Text(new Rect(x, y, 430f, 20f), WeaponLabel(host), _styleSmall, WeaponTint);
+                y += 24f;
                 Bar(new Rect(x, y, 428f, 18f), host.NormalizedIntegrity, host.NormalizedIntegrity < 0.3f ? Danger : new Color(0.85f, 0.25f, 0.25f),
                     "INTÉGRITÉ " + Mathf.CeilToInt(host.CurrentIntegrity) + " / " + Mathf.CeilToInt(host.MaxIntegrity));
                 y += 26f;
@@ -255,6 +259,21 @@ namespace Greffe.UI
                 y += 32f;
                 Text(new Rect(x, y, 430f, 44f), airborne ? "Le Cœur traverse les châssis : il se greffe au premier thorax ouvert touché."
                                                          : "Un seul coup te tue. Saute dans un thorax ouvert (lueur cyan) ou une machine du décor (lueur ambre).", _styleSmall, Dim);
+            }
+        }
+
+        /// <summary>Arme du corps piloté, déduite du style d'attaque (marche aussi pour les fiches créées à la main).</summary>
+        private static string WeaponLabel(HostVessel host)
+        {
+            HostArchetypeSO a = host.archetype;
+            if (a == null) return "";
+            switch (a.attackStyle)
+            {
+                case HostAttackStyle.MeleeDrill: return "Arme : foreuse — corps à corps (colle-toi à l'ennemi)";
+                case HostAttackStyle.Projectile: return a.isFixture ? "Arme : canon — tir à distance" : "Arme : arbalète — tir à distance";
+                case HostAttackStyle.Slam: return a.isFixture ? "Arme : presse — écrase la zone devant elle" : "Arme : enclume — coup de zone devant toi";
+                case HostAttackStyle.Dash: return "Arme : lames — charge en avant";
+                default: return "";
             }
         }
 
@@ -326,10 +345,14 @@ namespace Greffe.UI
             bool force = gm != null && (gm.IsPaused || gm.IsGameOver);
             float alpha = force ? 1f : Mathf.Clamp01((controlsHintDuration - _elapsed) / 1.2f);
             if (alpha <= 0f) return;
+            string tip = "Chaque corps a son arme : la Foreuse frappe au contact, l'Arbalète tire de loin, l'Enclume écrase, l'Écorcheur charge.";
             string line = "ZQSD/WASD bouger · Souris viser · Clic gauche attaquer · Espace/Clic droit maintenu : bullet-time, relâché : greffe · P/Échap pause · R relancer (en pause)";
             string pad = "Manette : sticks · RT/RB attaquer · LT/A/LB éjection · Start pause";
-            Text(new Rect(0f, h - 52f, w, 20f), line, _styleCenter, new Color(1f, 1f, 1f, 0.75f * alpha));
-            Text(new Rect(0f, h - 32f, w, 20f), pad, _styleCenter, new Color(1f, 1f, 1f, 0.55f * alpha));
+            // Au-dessus des panneaux du bas (hauts de 182 px) pour ne jamais les chevaucher.
+            float top = h - 272f;
+            Text(new Rect(0f, top, w, 20f), tip, _styleCenter, new Color(WeaponTint.r, WeaponTint.g, WeaponTint.b, 0.9f * alpha));
+            Text(new Rect(0f, top + 22f, w, 20f), line, _styleCenter, new Color(1f, 1f, 1f, 0.75f * alpha));
+            Text(new Rect(0f, top + 42f, w, 20f), pad, _styleCenter, new Color(1f, 1f, 1f, 0.55f * alpha));
         }
 
         private void DrawPause(float w, float h)
