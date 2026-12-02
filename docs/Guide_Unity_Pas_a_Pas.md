@@ -43,6 +43,9 @@ Unity Hub sert à installer Unity et à ouvrir tes projets.
 4. Clique sur **Install** (ou **Continue**) et accepte les conditions si on te le demande.
 5. Patiente : 10 à 30 minutes selon ta connexion. L'installation est finie quand Unity 6.3 apparaît dans **Installs**.
 
+> **Windows 11 : notification « Une partie de cette application a été bloquée » ?** Ce n'est pas un virus.
+> Voir [la section dédiée](#windows-11-bloque-un-fichier-de-unity) en fin de guide.
+
 ## Étape 4 — Créer le projet
 
 1. Dans la colonne de gauche, clique sur **Projects**, puis sur **New project** (en haut à droite).
@@ -168,6 +171,7 @@ Tes réglages sont conservés même si tu relances **Greffe** > **Construire la 
 
 | Ce que tu vois | Ce qu'il faut faire |
 | :--- | :--- |
+| Notification **Sécurité Windows** : « Une partie de cette application a été bloquée » (un fichier `.dll` de Unity) | Ce n'est pas un virus : voir la section juste en dessous. |
 | Pas de menu **Greffe** | Attends la fin de la compilation. Sinon, ouvre la **Console** (étape 7) et envoie-moi les lignes rouges. |
 | À l'ouverture du projet, Unity propose **Enter Safe Mode** | Il y a une erreur dans les scripts : clique sur **Enter Safe Mode**, ouvre la **Console** et envoie-moi les lignes rouges. |
 | Les touches ne font rien | Clique une fois dans l'image du jeu (vue **Game**). |
@@ -176,3 +180,37 @@ Tes réglages sont conservés même si tu relances **Greffe** > **Construire la 
 | Le jeu s'affiche en tout petit | Choisis **Play Maximized** (étape 9) ou agrandis la fenêtre de Unity. |
 | Windows demande d'autoriser Unity sur le réseau | Clique sur **Autoriser**. |
 | Autre chose de bizarre | Fais une capture d'écran (**Windows + Maj + S**) et envoie-la-moi. |
+
+---
+
+## Windows 11 bloque un fichier de Unity
+
+La notification **Sécurité Windows** dit « Une partie de cette application a été bloquée ».
+Exemple : *« Certaines fonctionnalités de .NET Host peuvent ne pas fonctionner, car nous ne pouvons pas confirmer qui a
+publié Unity.Analyzers.Common.dll… »*
+
+**Ce que c'est.** Ce n'est **pas un virus**. C'est le **Contrôle intelligent des applications** de Windows 11
+(*Smart App Control*). Il bloque tout fichier qui ne porte pas la signature numérique de son éditeur, et Unity a oublié
+de signer certains de ses fichiers. C'est un bug connu de Unity : Unity l'a reconnu sur son forum pour d'autres fichiers
+et le corrige petit à petit.
+
+**Est-ce grave ?** Seule la fonction liée au fichier bloqué cesse de marcher, le reste de Unity continue (c'est ce
+qu'indique Microsoft). `Unity.Analyzers.Common.dll`, par exemple, sert seulement à donner des conseils sur le code :
+le jeu n'en a pas besoin. Par contre, Windows peut bloquer d'autres fichiers de Unity plus tard, et la notification
+reviendra souvent. Microsoft ne permet pas de faire une exception pour Unity seulement.
+
+**La solution conseillée pour développer : désactiver ce contrôle.**
+
+1. Ouvre le menu **Démarrer**, tape `Sécurité Windows` et ouvre l'application.
+2. Clique sur **Contrôle des applications et du navigateur**.
+3. Sous **Contrôle intelligent des applications**, clique sur **Paramètres du contrôle intelligent des applications**.
+4. Choisis **Désactivé**. Si Windows demande une confirmation, clique sur **Oui**.
+5. Ferme Unity (s'il propose d'enregistrer, clique sur **Save**), puis rouvre le projet depuis Unity Hub.
+
+Ton PC reste protégé par l'antivirus de Windows (Microsoft Defender). Ce qui change : Windows ne bloque plus d'office
+les programmes inconnus. Télécharge donc tes logiciels uniquement depuis leur site officiel. Sur un Windows 11 à jour,
+tu peux réactiver ce contrôle plus tard au même endroit (option **Activé**).
+
+**Tu préfères le garder ?** Ferme simplement la notification, puis regarde la **Console** de Unity (étape 7). S'il n'y a
+aucune ligne rouge, tu peux continuer. Si des erreurs rouges apparaissent ou si le menu **Greffe** n'arrive pas,
+désactive le contrôle comme indiqué ci-dessus.
